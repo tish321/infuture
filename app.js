@@ -1784,24 +1784,28 @@ function runWipe(now) {
 
 /* ---------- заставка ---------- */
 
-// 3D-герой прыгает в монитор, камера влетает следом, и картинка рассыпается в настоящий экран.
-// Раз за посещение, только на главной. Ролик не пошёл сразу — показываем приложение без него.
-const INTRO = {
-  tall: ["art/intro/tall.mp4?v=124ba165", "art/intro/tall.webp?v=5a375d99"],
-  wide: ["art/intro/wide.mp4?v=cd608579", "art/intro/wide.webp?v=2060e37e"],
-};
+// Герой засыпает над сообщениями, робот зовёт его из монитора, герой рассыпается на пиксели
+// и оказывается внутри. Последний кадр — этот же экран, поэтому ролик тает в настоящее приложение.
+// Показываем раз в сутки и только на главной. Посмотреть ещё раз: ?intro в адресе.
+const INTRO = { tall: "art/intro/tall.mp4?v=f5c233e4", wide: "art/intro/wide.mp4?v=5e1b2f1b" };
+const INTRO_PAUSE = 24 * 60 * 60 * 1000;
+
+function introSeen() {
+  if (new URLSearchParams(location.search).has("intro")) return false;
+  try {
+    const seen = Date.now() - Number(localStorage.getItem("intro")) < INTRO_PAUSE;
+    if (!seen) localStorage.setItem("intro", Date.now());
+    return seen;
+  } catch {
+    return true; // без памяти заставка мешала бы при каждом открытии
+  }
+}
 
 function playIntro() {
   const box = $("intro");
-  let seen = true;
-  try {
-    seen = Boolean(sessionStorage.getItem("intro"));
-    sessionStorage.setItem("intro", "1");
-  } catch { /* без памяти заставка мешала бы при каждом открытии */ }
-  if (seen || still || tab !== "home" || document.hidden || navigator.connection?.saveData) return;
+  if (still || tab !== "home" || document.hidden || navigator.connection?.saveData || introSeen()) return;
 
   const [video, canvas] = box.children;
-  const [film, poster] = INTRO[innerWidth > innerHeight ? "wide" : "tall"];
   let over = false;
   const close = () => {
     box.hidden = true;
@@ -1812,52 +1816,57 @@ function playIntro() {
     if (over) return;
     over = true;
     clearTimeout(timer);
-    if (!video.videoWidth || video.currentTime < 0.05) return close();
-    // Последний кадр крупными пикселями, затем клетки пропадают в случайном порядке.
-    const cell = Math.max(16, Math.round(Math.max(innerWidth, innerHeight) / 40));
+    video.pause();
+    const ready = video.videoWidth && video.currentTime > 0.05;
+    // Кадр мягко переходит в крупные пиксели, затем клетки тают вразнобой, снизу вверх.
+    const cell = Math.max(14, Math.round(Math.max(innerWidth, innerHeight) / 44));
     const across = Math.ceil(innerWidth / cell);
     const down = Math.ceil(innerHeight / cell);
     canvas.width = across;
     canvas.height = down;
-    const zoom = Math.max(across / video.videoWidth, down / video.videoHeight);
-    const [w, high] = [video.videoWidth * zoom, video.videoHeight * zoom];
-    const context = canvas.getContext("2d");
-    context.drawImage(video, (across - w) / 2, (down - high) / 2, w, high);
-    video.pause();
-    box.classList.add("out");
-    box.style.backgroundImage = "none";
-    const cells = Array.from({ length: across * down }, (_, index) => index);
-    for (let index = cells.length - 1; index > 0; index -= 1) {
-      const other = Math.floor(Math.random() * (index + 1));
-      [cells[index], cells[other]] = [cells[other], cells[index]];
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.fillStyle = "#0a0c2c";
+    context.fillRect(0, 0, across, down);
+    if (ready) {
+      const zoom = Math.max(across / video.videoWidth, down / video.videoHeight);
+      const [w, high] = [video.videoWidth * zoom, video.videoHeight * zoom];
+      context.imageSmoothingQuality = "high";
+      context.drawImage(video, (across - w) / 2, (down - high) / 2, w, high);
     }
-    const total = cells.length;
+    const picture = context.getImageData(0, 0, across, down);
+    const starts = Float32Array.from({ length: across * down }, (_, index) =>
+      0.35 * Math.random() + 0.3 * (1 - Math.floor(index / across) / down));
+    box.classList.add("out");
     const from = performance.now();
     const fade = (now) => {
-      const left = Math.floor(total * (1 - clamp((now - from - 60) / 480)));
-      while (cells.length > left) {
-        const index = cells.pop();
-        context.clearRect(index % across, Math.floor(index / across), 1, 1);
+      const at = (now - from) / 1000;
+      video.style.opacity = 1 - clamp(at / 0.3);
+      canvas.style.opacity = clamp(at / 0.2);
+      if (at > 0.2) {
+        for (let index = 0; index < starts.length; index += 1) {
+          const part = clamp((at - 0.2 - starts[index]) / 0.45);
+          picture.data[index * 4 + 3] = 255 * (1 - part * part * (3 - 2 * part));
+        }
+        context.putImageData(picture, 0, 0);
       }
-      if (cells.length) requestAnimationFrame(fade);
+      if (at < 1.35) requestAnimationFrame(fade);
       else close();
     };
     requestAnimationFrame(fade);
   };
 
-  box.style.backgroundImage = `url("${poster}")`;
   box.hidden = false;
-  let timer = setTimeout(leave, 2500); // медленный интернет: не держим на картинке
+  let timer = setTimeout(leave, 3000); // медленный интернет: не держим на тёмном экране
   video.addEventListener("playing", () => {
     clearTimeout(timer);
-    timer = setTimeout(leave, 5500);
+    timer = setTimeout(leave, 12000);
   }, { once: true });
   video.addEventListener("ended", leave, { once: true });
   video.addEventListener("error", leave, { once: true });
   box.addEventListener("click", leave);
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") leave(); });
   video.muted = true;
-  video.src = film;
+  video.src = INTRO[innerWidth > innerHeight ? "wide" : "tall"];
   video.play()?.catch(leave);
 }
 
