@@ -1782,6 +1782,85 @@ function runWipe(now) {
   });
 }
 
+/* ---------- заставка ---------- */
+
+// 3D-герой прыгает в монитор, камера влетает следом, и картинка рассыпается в настоящий экран.
+// Раз за посещение, только на главной. Ролик не пошёл сразу — показываем приложение без него.
+const INTRO = {
+  tall: ["art/intro/tall.mp4?v=124ba165", "art/intro/tall.webp?v=5a375d99"],
+  wide: ["art/intro/wide.mp4?v=cd608579", "art/intro/wide.webp?v=2060e37e"],
+};
+
+function playIntro() {
+  const box = $("intro");
+  let seen = true;
+  try {
+    seen = Boolean(sessionStorage.getItem("intro"));
+    sessionStorage.setItem("intro", "1");
+  } catch { /* без памяти заставка мешала бы при каждом открытии */ }
+  if (seen || still || tab !== "home" || document.hidden || navigator.connection?.saveData) return;
+
+  const [video, canvas] = box.children;
+  const [film, poster] = INTRO[innerWidth > innerHeight ? "wide" : "tall"];
+  let over = false;
+  const close = () => {
+    box.hidden = true;
+    video.removeAttribute("src");
+    video.load();
+  };
+  const leave = () => {
+    if (over) return;
+    over = true;
+    clearTimeout(timer);
+    if (!video.videoWidth || video.currentTime < 0.05) return close();
+    // Последний кадр крупными пикселями, затем клетки пропадают в случайном порядке.
+    const cell = Math.max(16, Math.round(Math.max(innerWidth, innerHeight) / 40));
+    const across = Math.ceil(innerWidth / cell);
+    const down = Math.ceil(innerHeight / cell);
+    canvas.width = across;
+    canvas.height = down;
+    const zoom = Math.max(across / video.videoWidth, down / video.videoHeight);
+    const [w, high] = [video.videoWidth * zoom, video.videoHeight * zoom];
+    const context = canvas.getContext("2d");
+    context.drawImage(video, (across - w) / 2, (down - high) / 2, w, high);
+    video.pause();
+    box.classList.add("out");
+    box.style.backgroundImage = "none";
+    const cells = Array.from({ length: across * down }, (_, index) => index);
+    for (let index = cells.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [cells[index], cells[other]] = [cells[other], cells[index]];
+    }
+    const total = cells.length;
+    const from = performance.now();
+    const fade = (now) => {
+      const left = Math.floor(total * (1 - clamp((now - from - 60) / 480)));
+      while (cells.length > left) {
+        const index = cells.pop();
+        context.clearRect(index % across, Math.floor(index / across), 1, 1);
+      }
+      if (cells.length) requestAnimationFrame(fade);
+      else close();
+    };
+    requestAnimationFrame(fade);
+  };
+
+  box.style.backgroundImage = `url("${poster}")`;
+  box.hidden = false;
+  let timer = setTimeout(leave, 2500); // медленный интернет: не держим на картинке
+  video.addEventListener("playing", () => {
+    clearTimeout(timer);
+    timer = setTimeout(leave, 5500);
+  }, { once: true });
+  video.addEventListener("ended", leave, { once: true });
+  video.addEventListener("error", leave, { once: true });
+  box.addEventListener("click", leave);
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") leave(); });
+  video.muted = true;
+  video.src = film;
+  video.play()?.catch(leave);
+}
+
 /* ---------- Telegram ---------- */
 
 // Действия для статистики владельца: каждое не чаще раза за открытие приложения.
@@ -1854,5 +1933,6 @@ async function load() {
 document.documentElement.classList.toggle("still", still);
 resize();
 if (still) paintStill();
+playIntro();
 run();
 load();

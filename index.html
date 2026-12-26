@@ -9,7 +9,7 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="font" type="font/woff2" href="art/fonts/press-start-2p-cyrillic-400-normal.woff2?v=8e8d3ff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="art/fonts/onest-cyrillic-400-normal.woff2?v=5a064fd1" crossorigin>
-  <link rel="stylesheet" href="style.css?v=0552584e">
+  <link rel="stylesheet" href="style.css?v=98f19be7">
 </head>
 <body>
   <canvas id="world" aria-hidden="true"></canvas>
@@ -26,9 +26,15 @@
     <button id="buy" class="btn buy" type="button" hidden></button>
     <nav id="tabs" aria-label="Разделы"></nav>
   </div>
+  <!-- Заставка: 3D-герой прыгает в монитор, дальше всё в пикселях. Без скрипта её не видно -->
+  <div id="intro" hidden>
+    <video muted playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+    <canvas aria-hidden="true"></canvas>
+    <button type="button">Пропустить</button>
+  </div>
   <div id="wipe" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-  <script src="app.js?v=d2b55601"></script>
+  <script src="app.js?v=3608b1de"></script>
   <!-- async: если telegram.org недоступен, витрина всё равно откроется -->
   <script async src="https://telegram.org/js/telegram-web-app.js" onload="connectTelegram()"></script>
 </body>
