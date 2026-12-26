@@ -1,0 +1,455 @@
+{
+ "layers/city-far": {
+  "w": 320,
+  "h": 90
+ },
+ "layers/city-mid": {
+  "w": 320,
+  "h": 69
+ },
+ "layers/city-near": {
+  "w": 320,
+  "h": 55
+ },
+ "layers/city-lights": {
+  "w": 320,
+  "h": 55
+ },
+ "layers/mountains-far": {
+  "w": 320,
+  "h": 94
+ },
+ "layers/mountains-near": {
+  "w": 320,
+  "h": 54
+ },
+ "layers/pines-far": {
+  "w": 320,
+  "h": 49
+ },
+ "layers/pines-near": {
+  "w": 320,
+  "h": 37
+ },
+ "scenes/night": {
+  "w": 320,
+  "h": 160,
+  "floor": "#1a1a40",
+  "line": "#6c74d6"
+ },
+ "scenes/city": {
+  "w": 320,
+  "h": 160,
+  "floor": "#1e143a",
+  "line": "#be68ce"
+ },
+ "scenes/violet": {
+  "w": 320,
+  "h": 160,
+  "floor": "#24163e",
+  "line": "#b068be"
+ },
+ "scenes/teal": {
+  "w": 320,
+  "h": 160,
+  "floor": "#0c2836",
+  "line": "#54c4b8"
+ },
+ "scenes/dots": {
+  "w": 320,
+  "h": 160,
+  "floor": "#0c2648",
+  "line": "#5ac4e8"
+ },
+ "scenes/lines": {
+  "w": 320,
+  "h": 160,
+  "floor": "#220e3c",
+  "line": "#ff6ebe"
+ },
+ "scenes/grid": {
+  "w": 320,
+  "h": 160,
+  "floor": "#0e2250",
+  "line": "#6eaafa"
+ },
+ "scenes/day": {
+  "w": 320,
+  "h": 160,
+  "floor": "#3a705c",
+  "line": "#96d68c"
+ },
+ "scenes/room": {
+  "w": 320,
+  "h": 160,
+  "floor": "#3e2a38",
+  "line": "#aa746e"
+ },
+ "scenes/sunset": {
+  "w": 320,
+  "h": 160,
+  "floor": "#3e2250",
+  "line": "#ffb482"
+ },
+ "scenes/studio": {
+  "w": 320,
+  "h": 160,
+  "floor": "#1e142e",
+  "line": "#be82dc"
+ },
+ "scenes/green": {
+  "w": 320,
+  "h": 160,
+  "floor": "#0e3034",
+  "line": "#6ed896"
+ },
+ "scenes/red": {
+  "w": 320,
+  "h": 160,
+  "floor": "#280c22",
+  "line": "#f0685a"
+ },
+ "sprites/robot-idle": {
+  "w": 52,
+  "h": 62,
+  "frames": 8
+ },
+ "sprites/robot-talk": {
+  "w": 52,
+  "h": 62,
+  "frames": 6
+ },
+ "sprites/robot-happy": {
+  "w": 52,
+  "h": 62,
+  "frames": 4
+ },
+ "sprites/robot-sad": {
+  "w": 52,
+  "h": 62,
+  "frames": 4
+ },
+ "sprites/robot-wink": {
+  "w": 52,
+  "h": 62,
+  "frames": 4
+ },
+ "sprites/author-idle": {
+  "w": 36,
+  "h": 66,
+  "frames": 8
+ },
+ "sprites/author-walk": {
+  "w": 36,
+  "h": 66,
+  "frames": 4
+ },
+ "sprites/author-wow": {
+  "w": 36,
+  "h": 66
+ },
+ "sprites/client-idle": {
+  "w": 36,
+  "h": 66
+ },
+ "sprites/client-wow": {
+  "w": 36,
+  "h": 66
+ },
+ "sprites/author-sleep": {
+  "w": 56,
+  "h": 67,
+  "frames": 2
+ },
+ "sprites/moon": {
+  "w": 12,
+  "h": 11
+ },
+ "sprites/heart": {
+  "w": 7,
+  "h": 6
+ },
+ "sprites/gift": {
+  "w": 16,
+  "h": 11
+ },
+ "sprites/letter": {
+  "w": 16,
+  "h": 10
+ },
+ "sprites/cup": {
+  "w": 18,
+  "h": 9
+ },
+ "sprites/coin": {
+  "w": 11,
+  "h": 11
+ },
+ "sprites/coin-spin": {
+  "w": 11,
+  "h": 11,
+  "frames": 6
+ },
+ "sprites/cloud": {
+  "w": 40,
+  "h": 15
+ },
+ "sprites/funnel-1": {
+  "w": 122,
+  "h": 19
+ },
+ "sprites/funnel-2": {
+  "w": 102,
+  "h": 19
+ },
+ "sprites/funnel-3": {
+  "w": 82,
+  "h": 19
+ },
+ "sprites/funnel-4": {
+  "w": 62,
+  "h": 19
+ },
+ "sprites/funnel-5": {
+  "w": 42,
+  "h": 19
+ },
+ "sprites/icons": {
+  "cell": 11,
+  "cols": 10,
+  "icons": {
+   "bar": [
+    0,
+    0
+   ],
+   "book": [
+    1,
+    0
+   ],
+   "bot": [
+    2,
+    0
+   ],
+   "cal": [
+    3,
+    0
+   ],
+   "cart": [
+    4,
+    0
+   ],
+   "chat2": [
+    5,
+    0
+   ],
+   "clock": [
+    6,
+    0
+   ],
+   "code": [
+    7,
+    0
+   ],
+   "coin": [
+    8,
+    0
+   ],
+   "cup": [
+    9,
+    0
+   ],
+   "doc": [
+    0,
+    1
+   ],
+   "eye": [
+    1,
+    1
+   ],
+   "face": [
+    2,
+    1
+   ],
+   "film": [
+    3,
+    1
+   ],
+   "find": [
+    4,
+    1
+   ],
+   "gear": [
+    5,
+    1
+   ],
+   "gift": [
+    6,
+    1
+   ],
+   "hand": [
+    7,
+    1
+   ],
+   "heart": [
+    8,
+    1
+   ],
+   "home": [
+    9,
+    1
+   ],
+   "key": [
+    0,
+    2
+   ],
+   "link": [
+    1,
+    2
+   ],
+   "list": [
+    2,
+    2
+   ],
+   "lock": [
+    3,
+    2
+   ],
+   "mail": [
+    4,
+    2
+   ],
+   "mic": [
+    5,
+    2
+   ],
+   "move": [
+    6,
+    2
+   ],
+   "msg": [
+    7,
+    2
+   ],
+   "no": [
+    8,
+    2
+   ],
+   "note": [
+    9,
+    2
+   ],
+   "ok": [
+    0,
+    3
+   ],
+   "pc": [
+    1,
+    3
+   ],
+   "pen": [
+    2,
+    3
+   ],
+   "pic": [
+    3,
+    3
+   ],
+   "play": [
+    4,
+    3
+   ],
+   "ppl": [
+    5,
+    3
+   ],
+   "q": [
+    6,
+    3
+   ],
+   "refresh": [
+    7,
+    3
+   ],
+   "scis": [
+    8,
+    3
+   ],
+   "send": [
+    9,
+    3
+   ],
+   "spark": [
+    0,
+    4
+   ],
+   "srv": [
+    1,
+    4
+   ],
+   "star": [
+    2,
+    4
+   ],
+   "tag": [
+    3,
+    4
+   ],
+   "text": [
+    4,
+    4
+   ],
+   "tg": [
+    5,
+    4
+   ],
+   "tt": [
+    6,
+    4
+   ],
+   "warn": [
+    7,
+    4
+   ],
+   "wave": [
+    8,
+    4
+   ],
+   "yt": [
+    9,
+    4
+   ]
+  }
+ },
+ "lessons/0.1": {
+  "w": 960,
+  "h": 540
+ },
+ "lessons/1.3": {
+  "w": 960,
+  "h": 540
+ },
+ "lessons/1.5": {
+  "w": 960,
+  "h": 540
+ },
+ "lessons/2.2": {
+  "w": 960,
+  "h": 540
+ },
+ "lessons/3.1": {
+  "w": 960,
+  "h": 540
+ },
+ "lessons/4.5": {
+  "w": 960,
+  "h": 540
+ },
+ "lessons/5.1": {
+  "w": 960,
+  "h": 540
+ },
+ "lessons/5.4": {
+  "w": 960,
+  "h": 540
+ }
+}
