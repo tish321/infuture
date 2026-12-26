@@ -1714,6 +1714,8 @@ function updateDock() {
   $("dock").hidden = false;
   if (!$("tabs").children.length) {
     $("tabs").append(...TABS.map(([name, label, art]) => h("button", { type: "button", onclick: () => go(name) }, icon(art), label)));
+    $("tabs").append(h("button", { type: "button", id: "sound", onclick: () => setSound(!soundOn) }));
+    showSound();
   }
   TABS.forEach(([name], index) => {
     const button = $("tabs").children[index];
@@ -1782,12 +1784,148 @@ function runWipe(now) {
   });
 }
 
+/* ---------- звук ---------- */
+
+// Без касания браузер сайту звучать не даёт, поэтому сначала тихо. Включили — запомним на этом устройстве.
+// Музыка в файле — петля с запасом по краям: запас нужен, чтобы на стыке не было щелчка.
+const MUSIC = { file: "art/sound/music.mp4?v=8cc16809", from: 1, length: 32 * 60 / 84, volume: 0.65 };
+const SPEAKER = ["....#.......", "...##....#..", "..###.....#.", "#####..#..#.", "#####...#..#", "#####...#..#", "#####...#..#", "#####..#..#.", "..###.....#.", "...##....#..", "....#......."];
+const SPEAKER_OFF = ["....#.......", "...##.......", "..###.......", "#####.#....#", "#####..#..#.", "#####...##..", "#####...##..", "#####..#..#.", "..###.#....#", "...##.......", "....#......."];
+let soundOn = false;
+try { soundOn = localStorage.getItem("sound") === "on"; } catch { /* звук просто будет выключен */ }
+let audio = null; // AudioContext
+let tune = null; // обещание с загруженной музыкой
+let song = null; // что играет сейчас
+let film = null; // ролик заставки, пока он на экране
+
+function speaker(on) {
+  const path = (on ? SPEAKER : SPEAKER_OFF).flatMap((row, y) => [...row].map((dot, x) => (dot === "#" ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+  const box = h("span", { "aria-hidden": "true" });
+  box.innerHTML = `<svg class="spk" viewBox="0 0 12 11"><path d="${path}"/></svg>`;
+  return box;
+}
+
+function showSound() {
+  const button = $("sound");
+  if (button) {
+    button.replaceChildren(speaker(soundOn), "Звук");
+    button.setAttribute("aria-pressed", soundOn);
+  }
+  const heard = soundOn && !(film && film.muted);
+  $("intro").querySelector(".hear").replaceChildren(speaker(heard), heard ? "Выключить звук" : "Включить звук");
+}
+
+function wakeAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return null;
+  audio ||= new Context();
+  if (audio.state !== "running" && !document.hidden) audio.resume().catch(() => {});
+  return audio;
+}
+
+function loadTune() {
+  tune ||= fetch(MUSIC.file)
+    .then((response) => { if (!response.ok) throw new Error(response.status); return response.arrayBuffer(); })
+    .then((bytes) => new Promise((done, fail) => { wakeAudio().decodeAudioData(bytes, done, fail); }))
+    .catch((error) => { console.warn(error); tune = null; });
+  return tune;
+}
+
+// at — с какой секунды мелодии начать: после заставки она продолжается с того же места.
+async function playMusic(at = 0, fade = 1.2) {
+  if (!soundOn || song || !wakeAudio()) return;
+  const mine = song = {};
+  const asked = performance.now();
+  const buffer = await loadTune();
+  if (song !== mine) return; // успели выключить
+  if (!buffer) { song = null; return; }
+  const source = audio.createBufferSource();
+  const volume = audio.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = MUSIC.from;
+  source.loopEnd = MUSIC.from + MUSIC.length;
+  source.connect(volume).connect(audio.destination);
+  volume.gain.setValueAtTime(0, audio.currentTime);
+  volume.gain.linearRampToValueAtTime(MUSIC.volume, audio.currentTime + fade);
+  source.start(0, MUSIC.from + ((at + (performance.now() - asked) / 1000) % MUSIC.length));
+  mine.stop = () => {
+    const now = audio.currentTime;
+    volume.gain.cancelScheduledValues(now);
+    volume.gain.setValueAtTime(volume.gain.value, now);
+    volume.gain.linearRampToValueAtTime(0, now + 0.3);
+    source.stop(now + 0.35);
+  };
+}
+
+function stopMusic() {
+  song?.stop?.();
+  song = null;
+}
+
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem("sound", on ? "on" : "off"); } catch { /* запомнить негде */ }
+  if (on) {
+    wakeAudio();
+    loadTune();
+    if (film) film.muted = false; else playMusic();
+  } else {
+    if (film) film.muted = true;
+    stopMusic();
+  }
+  showSound();
+}
+
+// Короткие 8-битные отклики на нажатия: [нота, начало, длина]
+const BLIPS = {
+  tab: [[660, 0, 0.05], [880, 0.05, 0.07]],
+  buy: [[784, 0, 0.07], [1047, 0.07, 0.2]],
+  robot: [[523, 0, 0.05], [784, 0.06, 0.05], [1175, 0.12, 0.1]],
+  tap: [[587, 0, 0.05]],
+};
+
+function blip(name) {
+  if (!soundOn || !wakeAudio()) return;
+  const now = audio.currentTime + 0.01;
+  BLIPS[name].forEach(([note, from, long]) => {
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.type = "square";
+    tone.frequency.value = note;
+    volume.gain.setValueAtTime(0.035, now + from);
+    volume.gain.exponentialRampToValueAtTime(0.0005, now + from + long);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(now + from);
+    tone.stop(now + from + long + 0.02);
+  });
+}
+
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("button, a, summary");
+  if (!target || target.closest("#intro")) return;
+  blip(target.id === "buy" ? "buy" : target.classList.contains("robot") ? "robot" : target.closest("nav") ? "tab" : "tap");
+});
+
+// Звук включён с прошлого раза: браузер разрешит его с первым касанием.
+function firstTouch(event) {
+  if (!soundOn || event.target.closest?.("#sound, .hear, .skip")) return;
+  wakeAudio();
+  if (film) { film.muted = false; showSound(); } else playMusic();
+}
+for (const name of ["pointerup", "keydown"]) document.addEventListener(name, firstTouch);
+
+document.addEventListener("visibilitychange", () => {
+  if (!audio) return;
+  if (document.hidden) audio.suspend().catch(() => {}); else if (soundOn) wakeAudio();
+});
+
 /* ---------- заставка ---------- */
 
 // Герой засыпает над сообщениями, робот зовёт его из монитора, герой рассыпается на пиксели
 // и оказывается внутри. Последний кадр — этот же экран, поэтому ролик тает в настоящее приложение.
 // Показываем раз в сутки и только на главной. Посмотреть ещё раз: ?intro в адресе.
-const INTRO = { tall: "art/intro/tall.mp4?v=70e1fed9", wide: "art/intro/wide.mp4?v=450e32c0" };
+const INTRO = { tall: "art/intro/tall.mp4?v=0226bfd0", wide: "art/intro/wide.mp4?v=901ce4ee" };
 const INTRO_PAUSE = 24 * 60 * 60 * 1000;
 
 function introSeen() {
@@ -1805,7 +1943,7 @@ function playIntro() {
   const box = $("intro");
   if (still || tab !== "home" || document.hidden || navigator.connection?.saveData || introSeen()) return;
 
-  const [video, canvas] = box.children;
+  const [video, canvas, hear, skip] = box.children;
   let over = false;
   const close = () => {
     box.hidden = true;
@@ -1817,6 +1955,9 @@ function playIntro() {
     over = true;
     clearTimeout(timer);
     video.pause();
+    film = null;
+    showSound();
+    playMusic(video.currentTime, 0.8);
     const ready = video.videoWidth && video.currentTime > 0.05;
     // Кадр мягко переходит в крупные пиксели, затем клетки тают вразнобой, снизу вверх.
     const cell = Math.max(14, Math.round(Math.max(innerWidth, innerHeight) / 44));
@@ -1863,11 +2004,26 @@ function playIntro() {
   }, { once: true });
   video.addEventListener("ended", leave, { once: true });
   video.addEventListener("error", leave, { once: true });
-  box.addEventListener("click", leave);
+  // Музыка сайта вступает под конец ролика и подхватывает его мелодию.
+  video.addEventListener("timeupdate", () => {
+    if (!over && !video.muted && video.currentTime > video.duration - 0.95) playMusic(video.currentTime, 0.8);
+  });
+  skip.addEventListener("click", leave);
+  hear.addEventListener("click", () => setSound(video.muted));
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") leave(); });
-  video.muted = true;
+  film = video;
+  video.muted = !soundOn;
   video.src = INTRO[innerWidth > innerHeight ? "wide" : "tall"];
-  video.play()?.catch(leave);
+  // Со звуком без касания часто нельзя: тогда начинаем тихо, кнопка включит.
+  video.play()?.catch((error) => {
+    if (over) return;
+    if (video.muted || error.name !== "NotAllowedError") return leave();
+    video.muted = true;
+    showSound();
+    video.play()?.catch(leave);
+  });
+  if (soundOn) loadTune();
+  showSound();
 }
 
 /* ---------- Telegram ---------- */

@@ -9,7 +9,7 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="font" type="font/woff2" href="art/fonts/press-start-2p-cyrillic-400-normal.woff2?v=8e8d3ff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="art/fonts/onest-cyrillic-400-normal.woff2?v=5a064fd1" crossorigin>
-  <link rel="stylesheet" href="style.css?v=68839262">
+  <link rel="stylesheet" href="style.css?v=79631b68">
 </head>
 <body>
   <canvas id="world" aria-hidden="true"></canvas>
@@ -30,11 +30,12 @@
   <div id="intro" hidden>
     <video muted playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
     <canvas aria-hidden="true"></canvas>
-    <button type="button">Пропустить</button>
+    <button type="button" class="hear"></button>
+    <button type="button" class="skip">Пропустить</button>
   </div>
   <div id="wipe" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-  <script src="app.js?v=a0dd7ce3"></script>
+  <script src="app.js?v=774fdee9"></script>
   <!-- async: если telegram.org недоступен, витрина всё равно откроется -->
   <script async src="https://telegram.org/js/telegram-web-app.js" onload="connectTelegram()"></script>
 </body>
