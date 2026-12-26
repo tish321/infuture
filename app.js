@@ -1787,7 +1787,7 @@ function runWipe(now) {
 // Герой засыпает над сообщениями, робот зовёт его из монитора, герой рассыпается на пиксели
 // и оказывается внутри. Последний кадр — этот же экран, поэтому ролик тает в настоящее приложение.
 // Показываем раз в сутки и только на главной. Посмотреть ещё раз: ?intro в адресе.
-const INTRO = { tall: "art/intro/tall.mp4?v=f5c233e4", wide: "art/intro/wide.mp4?v=5e1b2f1b" };
+const INTRO = { tall: "art/intro/tall.mp4?v=70e1fed9", wide: "art/intro/wide.mp4?v=450e32c0" };
 const INTRO_PAUSE = 24 * 60 * 60 * 1000;
 
 function introSeen() {
