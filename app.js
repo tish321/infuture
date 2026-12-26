@@ -829,7 +829,7 @@ function guideView() {
     h("section", null,
       h("div", { class: "panel stack", style: "gap:16px" },
         h("button", { class: "btn wide", type: "button", onclick: () => openBot("guide") }, icon("tg"), "Забрать гайд"),
-        h("p", { class: "muted" }, "Гайд с промптами придёт в чат. Он бесплатный, нужна только подписка на канал."))),
+        h("p", { class: "muted" }, "Гайд с промптами придёт прямо в чат с ботом. Бесплатно и сразу."))),
     offer("Дальше — вся воронка целиком", false),
     footnote(),
   ];
