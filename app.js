@@ -144,7 +144,9 @@ function buy(screen) {
 
 /* ---------- пиксельные заголовки ---------- */
 
-const wide = matchMedia("(min-width: 900px)");
+// Те же условия, что в style.css. low — телефон боком: высоты мало, поэтому всё мельче и в один ряд.
+const wide = matchMedia("(min-width: 900px) and (min-height: 501px)");
+const low = matchMedia("(min-width: 640px) and (max-height: 500px)");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Шрифт широкий: каждая буква занимает квадрат. Берём самый крупный размер, при котором
@@ -1073,6 +1075,7 @@ function profileView() {
       h("div", { class: "row", style: "margin-top:24px" },
         h("button", { class: "btn", type: "button", onclick: () => openBot("buy") }, icon("book"), "Мои уроки"),
         h("button", { class: "btn blue", type: "button", onclick: () => openBot("guide") }, icon("gift"), "Гайд"))),
+    footnote(),
   ];
 }
 
@@ -1149,7 +1152,22 @@ function faq() {
 }
 
 function footnote() {
-  return data.app.footnote && h("section", null, h("p", { class: "panel muted" }, data.app.footnote));
+  const { documents = [], app } = data;
+  if (!app.footnote && !documents.length) return false;
+  return h("section", { class: "small" },
+    app.footnote && h("p", { class: "panel muted" }, app.footnote),
+    documents.length > 0 && tab !== "docs" && h("a", { href: "?tab=docs", onclick: (event) => { event.preventDefault(); go("docs"); } }, "Документы"));
+}
+
+// Условия, данные, возврат. Те же тексты бот присылает по /terms и /privacy.
+function docsView() {
+  return [
+    h("header", null, px("h1", "Документы", { sizes: [32, 24] })),
+    h("section", { class: "stack" }, data.documents.map((item) =>
+      h("article", { class: "panel doc", id: `doc-${item.id}` },
+        h("h2", null, item.title),
+        item.lines.map((line) => h("p", null, line))))),
+  ];
 }
 
 /* ---------- мир за страницей ---------- */
@@ -1696,7 +1714,7 @@ calm.addEventListener?.("change", () => {
 
 /* ---------- навигация ---------- */
 
-const VIEWS = { home: homeView, guide: guideView, course: courseView, videos: videosView, profile: profileView };
+const VIEWS = { home: homeView, guide: guideView, course: courseView, videos: videosView, profile: profileView, docs: docsView };
 let shownTab = VIEWS[tab] ? tab : "home"; // что сейчас на экране: во время шторки ещё прошлая вкладка
 
 function render() {
@@ -1706,7 +1724,7 @@ function render() {
   updateDock();
   layout();
   if (tab === "home") greet();
-  if (tg?.initData) tab === "videos" ? tg.BackButton.show() : tg.BackButton.hide();
+  if (tg?.initData) ["videos", "docs"].includes(tab) ? tg.BackButton.show() : tg.BackButton.hide();
   if (tab === "guide" || tab === "course") report(`app_${tab}`);
 }
 
@@ -1728,16 +1746,20 @@ function updateDock() {
   const text = `${from()}${priceText(tariff)}`;
   // Полная подпись помещается не на каждом экране и не с каждой ценой.
   const room = Math.min(document.documentElement.clientWidth, 592) - 64 - (tariff.currency === "XTR" ? 34 : 0);
-  const label = `Купить курс ${text}`.length * 16 + 8 <= room ? "Купить курс" : "Купить";
+  const label = !low.matches && `Купить курс ${text}`.length * 16 + 8 <= room ? "Купить курс" : "Купить";
   $("buy").hidden = status === "buyer";
   $("buy").setAttribute("aria-label", `Купить курс — ${text}${tariff.currency === "XTR" ? " звёзд" : ""}`);
   $("buy").replaceChildren(h("span", null, label), h("span", null, text), ...(tariff.currency === "XTR" ? [icon("star")] : []));
 }
 
+low.addEventListener?.("change", () => { if (data) updateDock(); });
+
+let landing = 0; // куда прокрутить раздел: после «Назад» возвращаемся на то же место
 function show() {
   render();
-  scrollTo(0, 0);
-  scrollPos = cam = 0;
+  scrollTo(0, landing);
+  scrollPos = cam = scrollY;
+  landing = 0;
   $("view").focus({ preventScroll: true });
 }
 
@@ -1747,6 +1769,31 @@ const COVER = 160;
 let wipe = null;
 
 function go(name) {
+  // В браузере каждый раздел — шаг в истории, и «Назад» ведёт в прошлый раздел.
+  // В Telegram своя кнопка «Назад», историю там не трогаем.
+  if (name !== tab && !tg?.initData) {
+    const url = new URL(location);
+    url.searchParams.set("tab", name);
+    url.searchParams.delete("intro");
+    history.replaceState({ y: scrollY }, "");
+    history.pushState(null, "", url);
+  }
+  switchTo(name);
+}
+
+addEventListener("popstate", (event) => {
+  if (!data) return;
+  landing = event.state?.y || 0;
+  switchTo(known(new URLSearchParams(location.search).get("tab")));
+});
+
+// Раздел из адреса. Пустого или незнакомого нет — открываем главную.
+function known(name) {
+  const empty = (name === "videos" && !data.app.videos.length) || (name === "docs" && !data.documents?.length);
+  return VIEWS[name] && !empty ? name : "home";
+}
+
+function switchTo(name) {
   tab = name;
   updateDock();
   if (still || document.hidden || !frameId) return show();
@@ -2090,7 +2137,7 @@ async function load() {
     return;
   }
   document.title = data.course.title;
-  if (!VIEWS[tab] || (tab === "videos" && !data.app.videos.length)) tab = "home";
+  tab = known(tab);
   render();
   opened();
 }

@@ -43,7 +43,7 @@
   --vh: 100vh;
   --dock: 128px;
 }
-@media (min-width: 900px) { :root { --s: 3px; } }
+@media (min-width: 900px) and (min-height: 501px) { :root { --s: 3px; } }
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -414,11 +414,35 @@ nav .jump { animation: jump .42s var(--ease); }
 .fail { display: grid; justify-items: center; align-content: center; gap: 24px; min-height: 100vh; padding-block: 24px; text-align: center; }
 .fail .panel { display: grid; justify-items: center; gap: 16px; padding: 20px; }
 
+/* ---------- документы ---------- */
+
+.small { text-align: center; }
+main > .small { margin-top: 40px; }
+.small .panel { text-align: left; }
+.small a { display: inline-block; padding: 14px 16px; color: var(--text-2); font-size: 14px; text-underline-offset: 3px; }
+.doc h2 { margin-bottom: 12px; font: 600 19px/1.35 var(--body); }
+.doc p { color: var(--text-2); font-size: 15px; overflow-wrap: anywhere; }
+.doc p + p { margin-top: 8px; }
+
+/* ---------- телефон боком ---------- */
+
+/* Высоты мало: заголовок и воронка встают рядом, «Купить» и разделы — в один ряд */
+@media (min-width: 640px) and (max-height: 500px) {
+  .hero { display: grid; grid-template-columns: 288px minmax(0, 1fr); align-items: center; }
+  .hero .stage { align-self: stretch; }
+  .hero .ledge { left: -100vw; right: -100vw; }
+  .hero .ledge .cast { left: 100vw; right: 100vw; }
+  .dock { display: flex; align-items: center; gap: 16px; max-width: 844px; padding-block: 0 var(--safe-bottom); }
+  .buy { width: auto; flex: none; }
+  nav { flex: 1; }
+}
+
 /* ---------- компьютер ---------- */
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 501px) {
   .hero { max-width: 1160px !important; display: grid; grid-template-columns: 420px 1fr; align-items: center; gap: 40px; margin: 0 auto; }
-  .hero h1 { padding: 0; margin-top: -120px; }
+  /* Пока окно уже 1224, держим отступ от края; дальше его даёт само поле по бокам */
+  .hero h1 { padding: 0 0 0 clamp(0px, calc(32px - (100vw - 1160px) / 2), 32px); margin-top: -120px; }
   .hero .stage { align-self: stretch; }
   /* Пол тянется на всю ширину окна, хотя сцена занимает правую половину */
   .hero .ledge { left: -100vw; right: -100vw; }
